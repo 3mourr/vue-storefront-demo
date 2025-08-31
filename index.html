@@ -1,0 +1,139 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>Vue.js Product List with Cart</title>
+  <!-- Bootstrap -->
+  <link href="https://cdn.jsdelivr.net/npm/bootstrap@5.3.2/dist/css/bootstrap.min.css" rel="stylesheet">
+  <!-- Vue.js -->
+  <script src="https://unpkg.com/vue@3/dist/vue.global.js"></script>
+</head>
+<body>
+  <div id="app">
+    <!-- Navbar -->
+    <nav class="navbar navbar-expand-lg navbar-dark bg-dark">
+      <div class="container-fluid">
+        <a class="navbar-brand" href="#">Vue Shop</a>
+        <div class="collapse navbar-collapse">
+          <ul class="navbar-nav ms-auto">
+            <li class="nav-item">
+              <a class="nav-link" href="#">
+                Cart 🛒 <span class="badge bg-success">{{ cartCount }}</span>
+              </a>
+            </li>
+          </ul>
+        </div>
+      </div>
+    </nav>
+
+    <!-- Discount message -->
+    <div class="container mt-3" v-if="discount > 0">
+      <div class="alert alert-success">
+        🎉 Special Offer! Get {{ discount }}% off all products.
+      </div>
+    </div>
+
+    <!-- Toggle Products -->
+    <div class="container mb-3">
+      <button class="btn btn-primary" @click="showProducts = !showProducts">
+        {{ showProducts ? "Hide" : "Show" }} Products
+      </button>
+    </div>
+
+    <!-- Products Grid -->
+    <div class="container" v-show="showProducts">
+      <div class="row">
+        <div class="col-md-4 mb-4" v-for="product in products" :key="product.id">
+          <div class="card h-100">
+            <img :src="product.image" class="card-img-top" alt="Product image">
+            <div class="card-body">
+              <!-- Name (greyed if out of stock) -->
+              <h5 class="card-title" :class="{ 'text-muted': !product.inStock }">
+                {{ product.name }}
+              </h5>
+
+              <!-- Price -->
+              <p class="card-text">💲 {{ product.price }}</p>
+
+              <!-- Stock Status -->
+              <p v-if="product.inStock" class="text-success">In Stock</p>
+              <p v-else-if="product.price < 50" class="text-warning">Limited Stock</p>
+              <p v-else class="text-danger">Out of Stock</p>
+
+              <!-- Description -->
+              <p class="card-text">{{ product.description }}</p>
+
+              <!-- Add to Cart -->
+              <button class="btn btn-success w-100" 
+                      @click="addToCart(product)"
+                      :disabled="!product.inStock">
+                Add to Cart
+              </button>
+            </div>
+          </div>
+        </div>
+      </div>
+
+      <!-- Extra: No products available -->
+      <div v-if="products.length === 0" class="text-center mt-5">
+        <h4>No products available</h4>
+      </div>
+    </div>
+
+    <!-- Extra Challenge: Cart Total -->
+    <div class="container mt-4" v-if="cart.length > 0">
+      <h4>🛒 Cart Summary</h4>
+      <ul class="list-group">
+        <li v-for="(item, index) in cart" :key="index" class="list-group-item d-flex justify-content-between align-items-center">
+          {{ item.name }} - ${{ item.price }}
+          <button class="btn btn-sm btn-danger" @click="removeFromCart(index)">Remove</button>
+        </li>
+      </ul>
+      <h5 class="mt-3">Total: ${{ totalPrice }}</h5>
+    </div>
+  </div>
+
+  <!-- Vue Script -->
+  <script>
+    const { createApp } = Vue;
+
+    createApp({
+      data() {
+        return {
+          // Navbar
+          cartCount: 0,
+          showProducts: true,
+          discount: 10,
+
+          // Products Array
+          products: [
+            { id: 1, name: "Laptop", price: 1000, inStock: true, description: "A powerful laptop.", image: "https://via.placeholder.com/300x200" },
+            { id: 2, name: "Headphones", price: 40, inStock: false, description: "Noise-cancelling headphones.", image: "https://via.placeholder.com/300x200" },
+            { id: 3, name: "Smartphone", price: 600, inStock: true, description: "Latest smartphone model.", image: "https://via.placeholder.com/300x200" }
+          ],
+
+          // Cart
+          cart: []
+        };
+      },
+      computed: {
+        totalPrice() {
+          return this.cart.reduce((sum, item) => sum + item.price, 0);
+        }
+      },
+      methods: {
+        addToCart(product) {
+          this.cart.push(product);
+          this.cartCount++;
+          alert(`${product.name} added to cart!`);
+        },
+        removeFromCart(index) {
+          this.cart.splice(index, 1);
+          this.cartCount--;
+        }
+      }
+    }).mount("#app");
+  </script>
+</body>
+</html>
